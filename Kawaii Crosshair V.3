@@ -1,0 +1,39 @@
+-- Kawaii Crosshair Script (Shift Lock Friendly + Pulse/Glow)
+local player = game.Players.LocalPlayer
+local camera = workspace.CurrentCamera
+
+-- GUI yaradılır
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "KawaiiCrosshair"
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+-- ImageCrosshair
+local crosshair = Instance.new("ImageLabel")
+crosshair.Size = UDim2.new(0, 50, 0, 50)
+crosshair.AnchorPoint = Vector2.new(0.5, 0.5)
+crosshair.Position = UDim2.new(0.5, 0, 0.5, 0)
+crosshair.BackgroundTransparency = 1
+crosshair.Image = "rbxassetid://10891594349" -- sənin ID
+crosshair.Parent = screenGui
+
+-- Pulse animasiyası üçün TweenService
+local TweenService = game:GetService("TweenService")
+
+local tweenInfo = TweenInfo.new(
+    0.8, -- vaxt
+    Enum.EasingStyle.Sine,
+    Enum.EasingDirection.InOut,
+    -1, -- loop sayi (-1 = infinite)
+    true, -- reverse
+    0 -- delay
+)
+
+local tweenGoal = {ImageTransparency = 0.5, Size = UDim2.new(0, 60, 0, 60)}
+local tween = TweenService:Create(crosshair, tweenInfo, tweenGoal)
+tween:Play()
+
+-- Kamera mərkəzini izləyir
+game:GetService("RunService").RenderStepped:Connect(function()
+    local viewportPoint = camera:WorldToViewportPoint(camera.CFrame.Position + camera.CFrame.LookVector)
+    crosshair.Position = UDim2.new(0, viewportPoint.X, 0, viewportPoint.Y)
+end)
